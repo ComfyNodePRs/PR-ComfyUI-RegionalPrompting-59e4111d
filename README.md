@@ -1,15 +1,15 @@
 # ComfyUI-RegionalPrompting
 
-Regional Prompting für ComfyUI - verschiedene Prompts für verschiedene Bildbereiche zuweisen.
+Regional Prompting for ComfyUI - assign different prompts to different image areas.
 
 ## Features
 
-- Masken für beliebige Bildregionen erstellen (rechteckig, oval, vordefiniert)
-- Mehrere Prompts verschiedenen Regionen zuweisen
-- **Volle Kompatibilität** mit CharacterBuilder, StyleSelector, SettingSelector, QualityEnhancer
-- Vordefinierte Layouts (Links/Rechts, Oben/Unten, 2x2, 1x3, etc.)
-- Weiche Übergänge (Feathering) zwischen Regionen
-- Strength-Kontrolle pro Region
+- Create masks for any image region (rectangular, oval, predefined)
+- Assign multiple prompts to different regions
+- **Full compatibility** with CharacterBuilder, StyleSelector, SettingSelector, QualityEnhancer
+- Predefined layouts (Left/Right, Top/Bottom, 2x2, 1x3, etc.)
+- Soft transitions (feathering) between regions
+- Strength control per region
 
 ## Installation
 
@@ -21,54 +21,54 @@ sudo docker restart comfyui-exp
 
 ## Nodes
 
-### 1. SimpleRegionalPrompt (Empfohlen für Einsteiger)
+### 1. SimpleRegionalPrompt (Recommended for Beginners)
 
-Der einfachste Weg für 2-Regionen Szenen.
+The easiest way for 2-region scenes.
 
 **Inputs:**
 - `clip`: CLIP Model
-- `width/height`: Bildgröße
+- `width/height`: Image size
 - `split_mode`: left_right, top_bottom, center_surround
-- `split_ratio`: Wo die Teilung erfolgt (0.5 = Mitte)
-- `global_prompt`: Gilt für gesamtes Bild
-- `region_a_prompt`: Linke/Obere Region (oder Zentrum)
-- `region_b_prompt`: Rechte/Untere Region (oder Rand)
-- `negative_prompt`: Negative Beschreibung
-- `feather`: Weiche Kanten (0-0.3)
+- `split_ratio`: Where the split occurs (0.5 = center)
+- `global_prompt`: Applies to entire image
+- `region_a_prompt`: Left/Top region (or center)
+- `region_b_prompt`: Right/Bottom region (or surround)
+- `negative_prompt`: Negative description
+- `feather`: Soft edges (0-0.3)
 
 **Outputs:**
-- `positive`: Kombiniertes Conditioning
-- `negative`: Negative Conditioning
-- `mask_a/mask_b`: Die erstellten Masken (für Debugging)
+- `positive`: Combined conditioning
+- `negative`: Negative conditioning
+- `mask_a/mask_b`: The created masks (for debugging)
 
 ### 2. MaskRegionCreator
 
-Erstellt eine einzelne Maske für einen Bildbereich.
+Creates a single mask for an image area.
 
 **Inputs:**
-- `width/height`: Bildgröße
+- `width/height`: Image size
 - `region_type`: rectangle, oval, left_half, right_half, top_half, bottom_half, center, full
-- `x_start/y_start/x_end/y_end`: Koordinaten (0.0-1.0)
-- `feather`: Weiche Kanten
-- `invert`: Maske umkehren
+- `x_start/y_start/x_end/y_end`: Coordinates (0.0-1.0)
+- `feather`: Soft edges
+- `invert`: Invert mask
 
 **Outputs:**
-- `mask`: Die erstellte Maske
-- `x, y, region_width, region_height`: Pixel-Koordinaten
+- `mask`: The created mask
+- `x, y, region_width, region_height`: Pixel coordinates
 
 ### 3. MaskFromRegions
 
-Erstellt bis zu 4 Masken aus vordefinierten Layouts.
+Creates up to 4 masks from predefined layouts.
 
 **Layouts:**
-- `1x2`: Links | Rechts
-- `2x1`: Oben | Unten
-- `1x3`: 3 Spalten
-- `3x1`: 3 Reihen
-- `2x2`: 4 Quadrate
-- `1+2`: 1 oben, 2 unten
-- `2+1`: 2 oben, 1 unten
-- `custom`: Eigene Regionen definieren
+- `1x2`: Left | Right
+- `2x1`: Top | Bottom
+- `1x3`: 3 columns
+- `3x1`: 3 rows
+- `2x2`: 4 squares
+- `1+2`: 1 top, 2 bottom
+- `2+1`: 2 top, 1 bottom
+- `custom`: Define custom regions
 
 **Custom Format:**
 ```
@@ -80,132 +80,132 @@ x1,y1,x2,y2
 
 ### 4. RegionalPromptComposer
 
-Kombiniert mehrere Prompts mit ihren Masken.
+Combines multiple prompts with their masks.
 
 **Inputs:**
-- `global_prompt`: Basis-Prompt für gesamtes Bild
-- `region1-4_prompt`: STRING-Input (von CharacterBuilder etc.)
-- `region1-4_mask`: MASK-Input (von MaskRegionCreator etc.)
-- `region1-4_strength`: Stärke pro Region (0-2)
-- `negative_prompt`: Negative Beschreibung
+- `global_prompt`: Base prompt for entire image
+- `region1-4_prompt`: STRING input (from CharacterBuilder etc.)
+- `region1-4_mask`: MASK input (from MaskRegionCreator etc.)
+- `region1-4_strength`: Strength per region (0-2)
+- `negative_prompt`: Negative description
 
 **Outputs:**
-- `regional_data`: Strukturierte Daten für Combiner
-- `combined_prompt_preview`: Textvorschau
-- `negative_prompt`: Durchreichung
+- `regional_data`: Structured data for Combiner
+- `combined_prompt_preview`: Text preview
+- `negative_prompt`: Pass-through
 
 ### 5. RegionalConditioningCombiner
 
-Wandelt RegionalPromptComposer-Output in finales Conditioning um.
+Converts RegionalPromptComposer output into final conditioning.
 
 **Inputs:**
-- `regional_data`: Von RegionalPromptComposer
+- `regional_data`: From RegionalPromptComposer
 - `clip`: CLIP Model
-- `base_conditioning`: Optional, als Basis
+- `base_conditioning`: Optional, as base
 - `blend_mode`: average, add, max
 
 **Outputs:**
-- `positive`: Finales positives Conditioning
-- `negative`: Finales negatives Conditioning
+- `positive`: Final positive conditioning
+- `negative`: Final negative conditioning
 
 ---
 
-## Workflow-Beispiele
+## Workflow Examples
 
-### Beispiel 1: Zwei Personen (Links/Rechts)
-
-```
-┌─────────────────┐     ┌─────────────────┐
-│ CharacterBuilder│     │ CharacterBuilder│
-│ (Person 1)      │     │ (Person 2)      │
-└────────┬────────┘     └────────┬────────┘
-         │                       │
-         │     ┌─────────────┐   │
-         └────►│ SimpleRegional│◄─┘
-               │ Prompt       │
-               │ split: L/R   │
-               └──────┬───────┘
-                      │
-               ┌──────▼───────┐
-               │   KSampler   │
-               └──────────────┘
-```
-
-### Beispiel 2: Vordergrund + Hintergrund
+### Example 1: Two Characters (Left/Right)
 
 ```
-┌─────────────────┐     ┌─────────────────┐
-│ CharacterBuilder│     │ SettingSelector │
-│ (Person)        │     │ (Hintergrund)   │
-└────────┬────────┘     └────────┬────────┘
-         │                       │
-         │     ┌─────────────┐   │
-         └────►│ SimpleRegional│◄─┘
-               │ split: center │
-               │ _surround     │
-               └──────┬────────┘
-                      │
-               ┌──────▼───────┐
-               │   KSampler   │
-               └──────────────┘
++-----------------+     +-----------------+
+| CharacterBuilder|     | CharacterBuilder|
+| (Person 1)      |     | (Person 2)      |
++--------+--------+     +--------+--------+
+         |                       |
+         |     +-------------+   |
+         +---->| SimpleRegional|<-+
+               | Prompt       |
+               | split: L/R   |
+               +------+-------+
+                      |
+               +------v-------+
+               |   KSampler   |
+               +--------------+
 ```
 
-### Beispiel 3: Komplexes 4-Regionen Layout
+### Example 2: Foreground + Background
 
 ```
-┌───────────────┐
-│ MaskFromRegions│
-│ layout: 2x2   │
-└───┬───┬───┬───┘
-    │   │   │   │ (4 Masken)
-    ▼   ▼   ▼   ▼
-┌───────────────────────────────────────────┐
-│           RegionalPromptComposer          │
-│  ┌──────────┐┌──────────┐┌──────────┐┌──────────┐
-│  │Character ││Character ││Setting   ││Style     │
-│  │Builder 1 ││Builder 2 ││Selector  ││Selector  │
-│  └──────────┘└──────────┘└──────────┘└──────────┘
-└───────────────────────┬───────────────────┘
-                        │
-                        ▼
-              ┌─────────────────────┐
-              │RegionalConditioning │
-              │     Combiner        │
-              └──────────┬──────────┘
-                         │
-                  ┌──────▼───────┐
-                  │   KSampler   │
-                  └──────────────┘
++-----------------+     +-----------------+
+| CharacterBuilder|     | SettingSelector |
+| (Person)        |     | (Background)    |
++--------+--------+     +--------+--------+
+         |                       |
+         |     +-------------+   |
+         +---->| SimpleRegional|<-+
+               | split: center |
+               | _surround     |
+               +------+--------+
+                      |
+               +------v-------+
+               |   KSampler   |
+               +--------------+
+```
+
+### Example 3: Complex 4-Region Layout
+
+```
++---------------+
+| MaskFromRegions|
+| layout: 2x2   |
++---+---+---+---+
+    |   |   |   | (4 masks)
+    v   v   v   v
++-------------------------------------------+
+|           RegionalPromptComposer          |
+|  +----------++----------++----------++----------+
+|  |Character ||Character ||Setting   ||Style     |
+|  |Builder 1 ||Builder 2 ||Selector  ||Selector  |
+|  +----------++----------++----------++----------+
++-----------------------+-------------------+
+                        |
+                        v
+              +---------------------+
+              |RegionalConditioning |
+              |     Combiner        |
+              +----------+----------+
+                         |
+                  +------v-------+
+                  |   KSampler   |
+                  +--------------+
 ```
 
 ---
 
-## Tipps
+## Tips
 
 ### Feathering
 
-- `0.0`: Harte Kanten (kann zu sichtbaren Übergängen führen)
-- `0.02-0.05`: Leichte Weichzeichnung (empfohlen)
-- `0.1+`: Sehr weiche Übergänge (für natürliche Blends)
+- `0.0`: Hard edges (can lead to visible transitions)
+- `0.02-0.05`: Light blurring (recommended)
+- `0.1+`: Very soft transitions (for natural blends)
 
 ### Strength
 
 - `1.0`: Normal
-- `<1.0`: Schwächer, mehr vom globalen Prompt sichtbar
-- `>1.0`: Stärker, kann aber zu Artefakten führen
+- `<1.0`: Weaker, more of the global prompt visible
+- `>1.0`: Stronger, but can lead to artifacts
 
 ### Best Practices
 
-1. **Global Prompt** für Stil/Qualität verwenden (z.B. StyleSelector Output)
-2. **Region Prompts** für spezifische Inhalte (CharacterBuilder, SettingSelector)
-3. **Feathering** für natürliche Übergänge verwenden
-4. **QualityEnhancer** am Ende der Prompt-Kette für finale Verbesserungen
+1. Use **Global Prompt** for style/quality (e.g., StyleSelector output)
+2. Use **Region Prompts** for specific content (CharacterBuilder, SettingSelector)
+3. Use **Feathering** for natural transitions
+4. Use **QualityEnhancer** at the end of the prompt chain for final improvements
 
 ---
 
-## Kompatibilität
+## Compatibility
 
-Vollständig kompatibel mit:
+Fully compatible with:
 - ComfyUI-CharacterBuilder
 - ComfyUI-StyleSelector
 - ComfyUI-SettingSelector
@@ -213,31 +213,31 @@ Vollständig kompatibel mit:
 - ComfyUI-LMStudio-PromptRewriter
 - Standard ComfyUI CLIP/VAE/KSampler
 
-## Abhängigkeiten
+## Dependencies
 
-- NumPy (Standard in ComfyUI)
-- SciPy (für Feathering - meist bereits installiert)
-- PyTorch (Standard in ComfyUI)
+- NumPy (standard in ComfyUI)
+- SciPy (for feathering - usually already installed)
+- PyTorch (standard in ComfyUI)
 
-Falls SciPy fehlt:
+If SciPy is missing:
 ```bash
 pip install scipy
 ```
 
-## Beispiel-Workflows
+## Example Workflows
 
-Im `workflows/` Ordner findest du fertige JSON-Workflows:
+In the `workflows/` folder you'll find ready-made JSON workflows:
 
-- **two_characters_example.json** - Zwei Charaktere Links/Rechts mit SimpleRegionalPrompt
-- **four_regions_advanced.json** - 4-Regionen Layout (2x2) mit CharacterBuilder + SettingSelector
+- **two_characters_example.json** - Two characters Left/Right with SimpleRegionalPrompt
+- **four_regions_advanced.json** - 4-region layout (2x2) with CharacterBuilder + SettingSelector
 
-Importieren: ComfyUI → Load → Workflow JSON auswählen
+Import: ComfyUI -> Load -> Select workflow JSON
 
-## Technische Details
+## Technical Details
 
 ### CLIP Encoding
 
-Der Node verwendet eine robuste CLIP-API mit Fallback für verschiedene ComfyUI-Versionen:
+The node uses a robust CLIP API with fallback for different ComfyUI versions:
 
 ```python
 def encode_text(clip, text):
@@ -248,7 +248,7 @@ def encode_text(clip, text):
         cond = output.pop("cond")
         return [[cond, output]]
     except (TypeError, KeyError):
-        # Fallback für ältere API
+        # Fallback for older API
         result = clip.encode_from_tokens(tokens, return_pooled=True)
         if isinstance(result, tuple) and len(result) == 2:
             cond, pooled = result
@@ -257,19 +257,19 @@ def encode_text(clip, text):
             return [[result, {"pooled_output": None}]]
 ```
 
-**Hinweis zu pooled_output:**
-- **SD1.5-Modelle**: `pooled_output: None` ist normales Verhalten
-- **SDXL-Modelle**: `pooled_output` enthält einen Tensor
+**Note about pooled_output:**
+- **SD1.5 models**: `pooled_output: None` is normal behavior
+- **SDXL models**: `pooled_output` contains a tensor
 
-### Masken-Format
+### Mask Format
 
-Masken werden als PyTorch Tensor im Format `[1, H, W]` zurückgegeben:
-- Werte: 0.0 (außerhalb) bis 1.0 (innerhalb der Region)
-- Feathering erzeugt Zwischenwerte für weiche Übergänge
+Masks are returned as PyTorch tensor in format `[1, H, W]`:
+- Values: 0.0 (outside) to 1.0 (inside the region)
+- Feathering creates intermediate values for soft transitions
 
-### Conditioning-Struktur
+### Conditioning Structure
 
-Regionale Conditionings werden als Liste kombiniert:
+Regional conditionings are combined as a list:
 ```python
 [
     [cond_tensor, {"pooled_output": pooled}],           # Global
@@ -280,19 +280,19 @@ Regionale Conditionings werden als Liste kombiniert:
 
 ## Changelog
 
-### 1.0.2 (aktuell)
-- **Verbesserung**: Robustere CLIP-API mit Fallback für verschiedene ComfyUI-Versionen
-- **Kompatibilität**: Funktioniert jetzt zuverlässig mit SD1.5 und SDXL
-- SD1.5: `pooled_output: None` ist normales Verhalten
-- SDXL: `pooled_output` enthält korrekten Tensor
+### 1.0.2 (current)
+- **Improvement**: More robust CLIP API with fallback for different ComfyUI versions
+- **Compatibility**: Now works reliably with SD1.5 and SDXL
+- SD1.5: `pooled_output: None` is normal behavior
+- SDXL: `pooled_output` contains correct tensor
 
 ### 1.0.1
-- **Bugfix**: CLIP-Encoding für SDXL korrigiert (`return_dict=True`)
-- **Bugfix**: `pooled_output` wird jetzt korrekt gesetzt
-- Robustere Fehlerbehandlung bei fehlendem SciPy
+- **Bugfix**: CLIP encoding for SDXL corrected (`return_dict=True`)
+- **Bugfix**: `pooled_output` is now set correctly
+- More robust error handling for missing SciPy
 
 ### 1.0.0
-- Initiales Release
+- Initial release
 - 5 Nodes: SimpleRegionalPrompt, MaskRegionCreator, MaskFromRegions, RegionalPromptComposer, RegionalConditioningCombiner
-- Vordefinierte Layouts und Custom-Regionen
-- Feathering-Unterstützung
+- Predefined layouts and custom regions
+- Feathering support
