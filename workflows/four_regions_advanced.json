@@ -1,0 +1,346 @@
+{
+  "last_node_id": 20,
+  "last_link_id": 30,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "pos": [50, 50],
+      "size": [315, 98],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [1], "slot_index": 0},
+        {"name": "CLIP", "type": "CLIP", "links": [2], "slot_index": 1},
+        {"name": "VAE", "type": "VAE", "links": [3], "slot_index": 2}
+      ],
+      "properties": {"Node name for S&R": "CheckpointLoaderSimple"},
+      "widgets_values": ["sd_xl_base_1.0.safetensors"]
+    },
+    {
+      "id": 2,
+      "type": "EmptyLatentImage",
+      "pos": [50, 200],
+      "size": [315, 106],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "outputs": [
+        {"name": "LATENT", "type": "LATENT", "links": [4], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "EmptyLatentImage"},
+      "widgets_values": [1024, 1024, 1]
+    },
+    {
+      "id": 3,
+      "type": "MaskFromRegions",
+      "pos": [450, 50],
+      "size": [300, 150],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "outputs": [
+        {"name": "mask_1", "type": "MASK", "links": [5], "slot_index": 0},
+        {"name": "mask_2", "type": "MASK", "links": [6], "slot_index": 1},
+        {"name": "mask_3", "type": "MASK", "links": [7], "slot_index": 2},
+        {"name": "mask_4", "type": "MASK", "links": [8], "slot_index": 3},
+        {"name": "num_regions", "type": "INT", "links": null, "slot_index": 4}
+      ],
+      "title": "4-Region Layout (2x2)",
+      "properties": {"Node name for S&R": "MaskFromRegions"},
+      "widgets_values": [1024, 1024, "2x2", "", 0.03]
+    },
+    {
+      "id": 4,
+      "type": "CharacterBuilderSimple",
+      "pos": [450, 250],
+      "size": [300, 200],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "outputs": [
+        {"name": "prompt", "type": "STRING", "links": [9], "slot_index": 0},
+        {"name": "negative", "type": "STRING", "links": null}
+      ],
+      "title": "Region 1: Oben Links",
+      "properties": {"Node name for S&R": "CharacterBuilderSimple"},
+      "widgets_values": [
+        "portrait of a person",
+        "",
+        "Young Adult",
+        "European",
+        "Slim",
+        "Clear",
+        "Oval",
+        "Almond",
+        "Blue",
+        "Straight",
+        "Full",
+        "Blonde",
+        "Short Pixie",
+        "Happy",
+        "Natural",
+        "Casual T-Shirt",
+        "None",
+        "Sneakers",
+        "Standing Relaxed",
+        "Hands in Pockets"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "CharacterBuilderSimple",
+      "pos": [450, 480],
+      "size": [300, 200],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "outputs": [
+        {"name": "prompt", "type": "STRING", "links": [10], "slot_index": 0},
+        {"name": "negative", "type": "STRING", "links": null}
+      ],
+      "title": "Region 2: Oben Rechts",
+      "properties": {"Node name for S&R": "CharacterBuilderSimple"},
+      "widgets_values": [
+        "portrait of a person",
+        "",
+        "Middle Aged",
+        "African",
+        "Athletic",
+        "Clear",
+        "Square",
+        "Round",
+        "Brown",
+        "Wide",
+        "Full",
+        "Black",
+        "Buzz Cut",
+        "Serious",
+        "None",
+        "Business Suit",
+        "Watch",
+        "Oxford Shoes",
+        "Standing Confident",
+        "Arms Crossed"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "SettingSelectorSimple",
+      "pos": [450, 710],
+      "size": [300, 150],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {"name": "prompt", "type": "STRING", "link": null}
+      ],
+      "outputs": [
+        {"name": "prompt_with_setting", "type": "STRING", "links": [11], "slot_index": 0},
+        {"name": "negative_additions", "type": "STRING", "links": null}
+      ],
+      "title": "Region 3: Unten Links (Setting)",
+      "properties": {"Node name for S&R": "SettingSelectorSimple"},
+      "widgets_values": ["", "outdoor_nature: Enchanted Forest", "", "after_subject"]
+    },
+    {
+      "id": 7,
+      "type": "SettingSelectorSimple",
+      "pos": [450, 890],
+      "size": [300, 150],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {"name": "prompt", "type": "STRING", "link": null}
+      ],
+      "outputs": [
+        {"name": "prompt_with_setting", "type": "STRING", "links": [12], "slot_index": 0},
+        {"name": "negative_additions", "type": "STRING", "links": null}
+      ],
+      "title": "Region 4: Unten Rechts (Setting)",
+      "properties": {"Node name for S&R": "SettingSelectorSimple"},
+      "widgets_values": ["", "outdoor_urban: Cyberpunk City", "", "after_subject"]
+    },
+    {
+      "id": 8,
+      "type": "RegionalPromptComposer",
+      "pos": [800, 50],
+      "size": [350, 500],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {"name": "region1_prompt", "type": "STRING", "link": 9, "widget": {"name": "region1_prompt"}},
+        {"name": "region1_mask", "type": "MASK", "link": 5},
+        {"name": "region2_prompt", "type": "STRING", "link": 10, "widget": {"name": "region2_prompt"}},
+        {"name": "region2_mask", "type": "MASK", "link": 6},
+        {"name": "region3_prompt", "type": "STRING", "link": 11, "widget": {"name": "region3_prompt"}},
+        {"name": "region3_mask", "type": "MASK", "link": 7},
+        {"name": "region4_prompt", "type": "STRING", "link": 12, "widget": {"name": "region4_prompt"}},
+        {"name": "region4_mask", "type": "MASK", "link": 8}
+      ],
+      "outputs": [
+        {"name": "regional_data", "type": "REGIONAL_PROMPTS", "links": [13], "slot_index": 0},
+        {"name": "combined_prompt_preview", "type": "STRING", "links": [14], "slot_index": 1},
+        {"name": "negative_prompt", "type": "STRING", "links": null, "slot_index": 2}
+      ],
+      "properties": {"Node name for S&R": "RegionalPromptComposer"},
+      "widgets_values": [
+        "high quality, professional photography, detailed, 8k",
+        "",
+        1.0,
+        "",
+        1.0,
+        "",
+        1.0,
+        "",
+        1.0,
+        "ugly, blurry, low quality, deformed"
+      ]
+    },
+    {
+      "id": 9,
+      "type": "RegionalConditioningCombiner",
+      "pos": [1200, 50],
+      "size": [300, 150],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {"name": "regional_data", "type": "REGIONAL_PROMPTS", "link": 13},
+        {"name": "clip", "type": "CLIP", "link": 2},
+        {"name": "base_conditioning", "type": "CONDITIONING", "link": null}
+      ],
+      "outputs": [
+        {"name": "positive", "type": "CONDITIONING", "links": [15], "slot_index": 0},
+        {"name": "negative", "type": "CONDITIONING", "links": [16], "slot_index": 1}
+      ],
+      "properties": {"Node name for S&R": "RegionalConditioningCombiner"},
+      "widgets_values": ["average"]
+    },
+    {
+      "id": 10,
+      "type": "KSampler",
+      "pos": [1200, 250],
+      "size": [315, 262],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 1},
+        {"name": "positive", "type": "CONDITIONING", "link": 15},
+        {"name": "negative", "type": "CONDITIONING", "link": 16},
+        {"name": "latent_image", "type": "LATENT", "link": 4}
+      ],
+      "outputs": [
+        {"name": "LATENT", "type": "LATENT", "links": [17], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "KSampler"},
+      "widgets_values": [
+        123456789,
+        "randomize",
+        30,
+        7.5,
+        "dpmpp_2m",
+        "karras",
+        1
+      ]
+    },
+    {
+      "id": 11,
+      "type": "VAEDecode",
+      "pos": [1200, 550],
+      "size": [210, 46],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {"name": "samples", "type": "LATENT", "link": 17},
+        {"name": "vae", "type": "VAE", "link": 3}
+      ],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [18], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "VAEDecode"}
+    },
+    {
+      "id": 12,
+      "type": "PreviewImage",
+      "pos": [1200, 630],
+      "size": [400, 400],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {"name": "images", "type": "IMAGE", "link": 18}
+      ],
+      "properties": {"Node name for S&R": "PreviewImage"}
+    },
+    {
+      "id": 13,
+      "type": "ShowText",
+      "pos": [800, 580],
+      "size": [350, 200],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {"name": "text", "type": "STRING", "link": 14}
+      ],
+      "title": "Prompt Preview",
+      "properties": {"Node name for S&R": "ShowText"}
+    }
+  ],
+  "links": [
+    [1, 1, 0, 10, 0, "MODEL"],
+    [2, 1, 1, 9, 1, "CLIP"],
+    [3, 1, 2, 11, 1, "VAE"],
+    [4, 2, 0, 10, 3, "LATENT"],
+    [5, 3, 0, 8, 1, "MASK"],
+    [6, 3, 1, 8, 3, "MASK"],
+    [7, 3, 2, 8, 5, "MASK"],
+    [8, 3, 3, 8, 7, "MASK"],
+    [9, 4, 0, 8, 0, "STRING"],
+    [10, 5, 0, 8, 2, "STRING"],
+    [11, 6, 0, 8, 4, "STRING"],
+    [12, 7, 0, 8, 6, "STRING"],
+    [13, 8, 0, 9, 0, "REGIONAL_PROMPTS"],
+    [14, 8, 1, 13, 0, "STRING"],
+    [15, 9, 0, 10, 1, "CONDITIONING"],
+    [16, 9, 1, 10, 2, "CONDITIONING"],
+    [17, 10, 0, 11, 0, "LATENT"],
+    [18, 11, 0, 12, 0, "IMAGE"]
+  ],
+  "groups": [
+    {
+      "title": "Model Setup",
+      "bounding": [40, 10, 340, 320],
+      "color": "#3f789e"
+    },
+    {
+      "title": "Masks & Prompts",
+      "bounding": [440, 10, 320, 1050],
+      "color": "#8A8"
+    },
+    {
+      "title": "Regional Combining",
+      "bounding": [790, 10, 380, 800],
+      "color": "#b58b00"
+    },
+    {
+      "title": "Generation",
+      "bounding": [1190, 10, 420, 1040],
+      "color": "#a1309b"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7,
+      "offset": [0, 0]
+    }
+  },
+  "version": 0.4
+}
